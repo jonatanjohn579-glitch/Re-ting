@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akademik Reýting Sistemi | Resmi Maglumatlar</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100;14..32,200;14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- FileSaver.js for File Saving -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    
+    <!-- Chart.js for Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            color: #1a1f2e;
+            line-height: 1.5;
+        }
+        
+        /* Modern Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #e4e7eb;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #9aa6b5;
+            border-radius: 4px;
+        }
+        
+        /* App Container */
+        .app-container {
+            min-height: 100vh;
+            background: #f0f2f5;
+        }
+        
+        /* Modern Header */
+        .modern-header {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1a3a4f 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .brand-icon i {
+            font-size: 24px;
+            color: #ffd966;
+        }
+        
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        
+        .brand-text p {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 32px;
+        }
+        
+        .header-stat {
+            text-align: right;
+        }
+        
+        .header-stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+        
+        .header-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 0 0;
+        }
+        
+        .nav-tab {
+            padding: 10px 24px;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .nav-tab:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-tab.active {
+            color: white;
+            background: rgba(255,255,255,0.15);
+            border-bottom: 2px solid #ffd966;
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Action Bar */
+        .action-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .search-section {
+            margin-bottom: 20px;
+        }
+        
+        .search-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #6c7a91;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .search-wrapper {
+            position: relative;
+        }
+        
+        .search-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa6b5;
+            font-size: 18px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            background: #fafbfc;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #2c5f8a;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(44,95,138,0.1);
+        }
+        
+        .filter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 20px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4a5b6e;
+        }
+        
+        .filter-btn:hover {
+            border-color: #2c5f8a;
+            color: #2c5f8a;
+        }
+        
+        .filter-btn.active {
+            background: #2c5f8a;
+            border-color: #2c5f8a;
+            color: white;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .export-btn {
+            padding: 8px 18px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a5b6e;
+        }
+        
+        .export-btn:hover {
+            background: #f8f9fa;
+            border-color: #2c5f8a;
+            color: #2c5f8a;
+        }
+        
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .table-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafbfc;
+        }
+        
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a2c3e;
+        }
+        
+        .table-info {
+            font-size: 13px;
+            color: #6c7a91;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        thead {
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            padding: 16px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e4e;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f2f5;
+            color: #2c3e4e;
+        }
+        
+        tr:hover {
+            background: #fafcff;
+        }
+        
+        .rank-cell {
+            width: 80px;
+        }
+        
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #f0f2f5;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .rank-1 .rank-badge {
+            background: linear-gradient(135deg, #d4af37 0%, #f5d742 100%);
+            color: #2c3e4e;
+        }
+        
+        .rank-2 .rank-badge {
+            background: linear-gradient(135deg, #b0b0b0 0%, #d0d0d0 100%);
+            color: #2c3e4e;
+        }
+        
+        .rank-3 .rank-badge {
+            background: linear-gradient(135deg, #cd7f32 0%, #e09440 100%);
+            color: white;
+        }
+        
+        .student-link {
+            color: #2c5f8a;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .student-link:hover {
+            color: #1a3a4f;
+        }
+        
+        .course-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #eef2ff;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #2c5f8a;
+        }
+        
+        .score-value {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1a3a4f;
+        }
+        
+        /* Top Performers Cards */
+        .top-performers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .performer-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .performer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .performer-header {
+            background: linear-gradient(135deg, #2c5f8a 0%, #1a3a4f 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .performer-rank {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+        }
+        
+        .performer-avatar {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            overflow: hidden;
+        }
+        
+        .performer-avatar i {
+            font-size: 48px;
+        }
+        
+        .performer-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .performer-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .performer-details {
+            padding: 20px;
+        }
+        
+        .performer-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .performer-score {
+            background: linear-gradient(135deg, #ffd966 0%, #ffc107 100%);
+            padding: 12px;
+            text-align: center;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        
+        .performer-score span {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a2c3e;
+        }
+        
+        /* Faculty Stats Section */
+        .faculty-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .faculty-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .faculty-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .faculty-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .faculty-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .faculty-icon i {
+            font-size: 24px;
+            color: #2c5f8a;
+        }
+        
+        .faculty-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a2c3e;
+        }
+        
+        .faculty-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        
+        .stat-box-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #6c7a91;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-box-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c5f8a;
+            margin-top: 5px;
+        }
+        
+        .faculty-progress {
+            margin-top: 15px;
+        }
+        
+        .progress-label {
+            font-size: 12px;
+            color: #6c7a91;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2c5f8a, #1a3a4f);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 24px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .chart-container h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #1a2c3e;
+        }
+        
+        canvas {
+            max-height: 400px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 60px auto;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 1100px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafbfc;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a2c3e;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .close-modal {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 24px;
+            color: #9aa6b5;
+        }
+        
+        .close-modal:hover {
+            background: #f0f2f5;
+            color: #1a2c3e;
+        }
+        
+        .modal-body {
+            padding: 28px;
+            max-height: calc(85vh - 80px);
+            overflow-y: auto;
+        }
+        
+        /* Profile Card */
+        .profile-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            display: flex;
+            gap: 28px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+        }
+        
+        .criteria-card {
+            background: #fafbfc;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .total-card {
+            margin-top: 28px;
+            background: linear-gradient(135deg, #1a3a4f 0%, #0f2b3d 100%);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            color: white;
+        }
+        
+        .total-value {
+            font-size: 48px;
+            font-weight: 800;
+        }
+        
+        .loading-state {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e9ecef;
+            border-top-color: #2c5f8a;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            margin-top: 32px;
+            padding: 20px 0;
+            text-align: center;
+            font-size: 12px;
+            color: #9aa6b5;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content, .main-content {
+                padding: 0 20px;
+            }
+            .profile-card {
+                flex-direction: column;
+                align-items: center;
+            }
+            .top-performers-grid {
+                grid-template-columns: 1fr;
+            }
+            .faculty-stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .export-buttons {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media print {
+            .modern-header, .action-bar, .footer, .close-modal, .nav-tabs {
+                display: none;
+            }
+            .modal {
+                position: static;
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Modern Header -->
+        <div class="modern-header">
+            <div class="header-content">
+                <div class="header-top">
+                    <div class="brand">
+                        <div class="brand-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="brand-text">
+                            <h1>Reýting Ulgamy</h1>
+                            <p></p>
+                        </div>
+                    </div>
+                    <div class="header-stats">
+                        <div class="header-stat">
+                            <div class="header-stat-label">JEMI TALYP</div>
+                            <div class="header-stat-value" id="totalStudents">0</div>
+                        </div>
+                        <div class="header-stat">
+                            <div class="header-stat-label">ORTAÇA BAL</div>
+                            <div class="header-stat-value" id="averageScore">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-tab="rating">📊 Reýting Tablisasy</button>
+                    <button class="nav-tab" data-tab="top">🏆 Ýokary netijeliler</button>
+                    <button class="nav-tab" data-tab="faculty">📈 Fakultetler boýunça</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Tab 1: Rating Table -->
+            <div id="tab-rating" class="tab-content active">
+                <div class="action-bar">
+                    <div class="search-section">
+                        <div class="search-label">GÖZLE</div>
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Talybyň ady, familiýasy, fakulteti ýa-da topary boýunça gözle...">
+                        </div>
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <button class="filter-btn active" data-filter="all">Ähli talyplar</button>
+                            <button class="filter-btn" data-filter="1">1-nji kurs</button>
+                            <button class="filter-btn" data-filter="2">2-nji kurs</button>
+                            <button class="filter-btn" data-filter="3">3-nji kurs</button>
+                            <button class="filter-btn" data-filter="4">4-nji kurs</button>
+                            <button class="filter-btn" data-filter="5">5-nji kurs</button>
+                        </div>
+                        <div class="export-buttons">
+                            <button class="export-btn" id="exportCSVBtn"><i class="fas fa-file-csv"></i> CSV</button>
+                            <button class="export-btn" id="exportExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
+                            <button class="export-btn" id="exportWordBtn"><i class="fas fa-file-word"></i> Word</button>
+                            <button class="export-btn" id="printBtn"><i class="fas fa-print"></i> Çap et</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-trophy"></i> Reýting Tablisasy</h3>
+                        <div class="table-info" id="tableInfo">Görkezilýän: 0 talyp</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="ratingTable">
+                            <thead>
+                                <tr>
+                                    <th>Reýting</th>
+                                    <th>Ady</th>
+                                    <th>Familiýasy</th>
+                                    <th>Fakultet</th>
+                                    <th>Kurs</th>
+                                    <th>Topar</th>
+                                    <th>Jemi Bal</th>
+                                </thead>
+                                <tbody id="tableBody">
+                                    {% for item in data %}
+                                    <tr data-course="{{ item.student.course }}" data-name="{{ item.student.first_name }} {{ item.student.last_name }}" data-group="{{ item.student.group }}" data-faculty="{{ item.student.faculty.name }}">
+                                        <td class="rank-cell {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+                                            <div class="rank-badge">{{ forloop.counter }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="student-link" onclick="showStudentDetails({{ item.student.id }})">
+                                                <i class="fas fa-user-graduate"></i> {{ item.student.first_name }}
+                                            </span>
+                                        </td>
+                                        <td>{{ item.student.last_name }}</td>
+                                        <td>{{ item.student.faculty.name }}</td>
+                                        <td><span class="course-tag">{{ item.student.course }}-nji kurs</span></td>
+                                        <td>{{ item.student.group }}</td>
+                                        <td><span class="score-value">{{ item.total_score }}</span></td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 60px;">
+                                            <i class="fas fa-database" style="font-size: 48px; color: #cbd5e1;"></i>
+                                            <p style="margin-top: 16px;">Heniz talyp ýok</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 2: Top Performers -->
+            <div id="tab-top" class="tab-content">
+                <div class="top-performers-grid" id="topPerformersGrid">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Tab 3: Faculty Statistics -->
+            <div id="tab-faculty" class="tab-content">
+                <div class="faculty-stats-grid" id="facultyStatsGrid">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar"></i> Fakultetler boýunça ortaça ballar</h3>
+                    <canvas id="facultyChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p>© 2024 Akademik Reýting Sistemi. Resmi maglumatlar. Ähli hukuklar goralan.</p>
+                <p style="margin-top: 8px;">Soňky täzlenme: {{ "now"|date:"d.m.Y H:i" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-id-card"></i> Talybyň Maglumatlary</h2>
+                <div class="close-modal">&times;</div>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Maglumatlar ýüklenýär...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Data storage
+        let allStudentsData = [];
+        
+        {% for item in data %}
+        allStudentsData.push({
+            id: {{ item.student.id }},
+            firstName: "{{ item.student.first_name|escapejs }}",
+            lastName: "{{ item.student.last_name|escapejs }}",
+            faculty: "{{ item.student.faculty.name|escapejs }}",
+            course: {{ item.student.course }},
+            group: "{{ item.student.group|escapejs }}",
+            totalScore: {{ item.total_score }}
+        });
+        {% endfor %}
+        
+        // Sort by total score
+        allStudentsData.sort((a, b) => b.totalScore - a.totalScore);
+        
+        // Tab switching
+        const tabs = document.querySelectorAll('.nav-tab');
+        const tabContents = {
+            rating: document.getElementById('tab-rating'),
+            top: document.getElementById('tab-top'),
+            faculty: document.getElementById('tab-faculty')
+        };
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                Object.values(tabContents).forEach(content => content.classList.remove('active'));
+                tabContents[tabId].classList.add('active');
+                
+                if (tabId === 'top') {
+                    renderTopPerformers();
+                } else if (tabId === 'faculty') {
+                    renderFacultyStats();
+                }
+            });
+        });
+        
+        // Render Top Performers (Top 10)
+        function renderTopPerformers() {
+            const top10 = allStudentsData.slice(0, 10);
+            const grid = document.getElementById('topPerformersGrid');
+            
+            if (top10.length === 0) {
+                grid.innerHTML = '<div style="text-align: center; padding: 60px; background: white; border-radius: 20px;"><i class="fas fa-trophy" style="font-size: 48px; color: #cbd5e1;"></i><p style="margin-top: 16px;">Heniz maglumat ýok</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = top10.map((student, index) => `
+                <div class="performer-card" onclick="showStudentDetails(${student.id})" style="cursor: pointer;">
+                    <div class="performer-header">
+                        <div class="performer-rank">${index + 1}</div>
+                        <div class="performer-avatar">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="performer-name">${student.firstName} ${student.lastName}</div>
+                    </div>
+                    <div class="performer-details">
+                        <div class="performer-info">
+                            <span><i class="fas fa-building"></i> Fakultet</span>
+                            <span><strong>${student.faculty}</strong></span>
+                        </div>
+                        <div class="performer-info">
+                            <span><i class="fas fa-graduation-cap"></i> Kurs</span>
+                            <span><strong>${student.course}-nji kurs</strong></span>
+                        </div>
+                        <div class="performer-info">
+                            <span><i class="fas fa-users"></i> Topar</span>
+                            <span><strong>${student.group}</strong></span>
+                        </div>
+                        <div class="performer-score">
+                            <span>${student.totalScore} bal</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render Faculty Statistics
+        let facultyChart = null;
+        
+        function renderFacultyStats() {
+            const facultyMap = new Map();
+            
+            allStudentsData.forEach(student => {
+                if (!facultyMap.has(student.faculty)) {
+                    facultyMap.set(student.faculty, {
+                        totalScore: 0,
+                        count: 0,
+                        students: []
+                    });
+                }
+                const faculty = facultyMap.get(student.faculty);
+                faculty.totalScore += student.totalScore;
+                faculty.count++;
+                faculty.students.push(student);
+            });
+            
+            const facultyStats = Array.from(facultyMap.entries()).map(([name, data]) => ({
+                name,
+                averageScore: (data.totalScore / data.count).toFixed(1),
+                studentCount: data.count,
+                totalScore: data.totalScore,
+                topStudent: data.students.sort((a, b) => b.totalScore - a.totalScore)[0]
+            })).sort((a, b) => b.averageScore - a.averageScore);
+            
+            const grid = document.getElementById('facultyStatsGrid');
+            const maxScore = Math.max(...facultyStats.map(f => parseFloat(f.averageScore)), 1);
+            
+            grid.innerHTML = facultyStats.map(faculty => `
+                <div class="faculty-card">
+                    <div class="faculty-header">
+                        <div class="faculty-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <div class="faculty-name">${faculty.name}</div>
+                    </div>
+                    <div class="faculty-stats">
+                        <div class="stat-box">
+                            <div class="stat-box-label">TALYP SANY</div>
+                            <div class="stat-box-value">${faculty.studentCount}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-box-label">ORTAÇA BAL</div>
+                            <div class="stat-box-value">${faculty.averageScore}</div>
+                        </div>
+                    </div>
+                    <div class="faculty-progress">
+                        <div class="progress-label">Ortaça bal (${faculty.averageScore})</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(faculty.averageScore / maxScore * 100)}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Render chart
+            const ctx = document.getElementById('facultyChart').getContext('2d');
+            if (facultyChart) {
+                facultyChart.destroy();
+            }
+            
+            facultyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: facultyStats.map(f => f.name.length > 20 ? f.name.substring(0, 20) + '...' : f.name),
+                    datasets: [{
+                        label: 'Ortaça bal',
+                        data: facultyStats.map(f => parseFloat(f.averageScore)),
+                        backgroundColor: 'rgba(44, 95, 138, 0.8)',
+                        borderColor: '#2c5f8a',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.raw} bal` } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Ortaça bal' } }
+                    }
+                }
+            });
+        }
+        
+        // Filter and search functions
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        let currentFilter = 'all';
+        
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const rows = document.querySelectorAll('#tableBody tr');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                if (row.querySelector('td[colspan]')) return;
+                
+                const course = row.getAttribute('data-course');
+                const name = row.getAttribute('data-name')?.toLowerCase() || '';
+                const group = row.getAttribute('data-group')?.toLowerCase() || '';
+                const faculty = row.getAttribute('data-faculty')?.toLowerCase() || '';
+                
+                const matchesFilter = currentFilter === 'all' || course === currentFilter;
+                const matchesSearch = name.includes(searchTerm) || group.includes(searchTerm) || faculty.includes(searchTerm);
+                
+                if (matchesFilter && matchesSearch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('totalStudents').innerText = visibleCount;
+            document.getElementById('tableInfo').innerHTML = `<i class="fas fa-chart-simple"></i> Görkezilýän: ${visibleCount} talyp`;
+            
+            // Calculate average
+            let total = 0;
+            rows.forEach(row => {
+                if (row.style.display !== 'none' && !row.querySelector('td[colspan]')) {
+                    const scoreCell = row.querySelector('.score-value');
+                    if (scoreCell) total += parseFloat(scoreCell.innerText);
+                }
+            });
+            const avg = visibleCount > 0 ? (total / visibleCount).toFixed(1) : '0';
+            document.getElementById('averageScore').innerText = avg;
+        }
+        
+        searchInput.addEventListener('input', filterTable);
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                filterTable();
+            });
+        });
+        
+        // Export functions
+        document.getElementById('exportCSVBtn').addEventListener('click', function() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let csvContent = "Reýting,Ady,Familiýasy,Fakultet,Kurs,Topar,Jemi Bal\n";
+            let rank = 1;
+            
+            rows.forEach(row => {
+                if (row.style.display === 'none') return;
+                if (row.querySelector('td[colspan]')) return;
+                const cells = row.querySelectorAll('td');
+                if (cells.length) {
+                    csvContent += `"${rank}","${cells[1]?.innerText.replace(/[^\w\s]/g, '').trim() || ''}","${cells[2]?.innerText.trim() || ''}","${cells[3]?.innerText.trim() || ''}","${cells[4]?.innerText.trim() || ''}","${cells[5]?.innerText.trim() || ''}","${cells[6]?.innerText.trim() || ''}"\n`;
+                    rank++;
+                }
+            });
+            
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            saveAs(blob, `reyting_tablisasy_${new Date().toISOString().slice(0,19)}.csv`);
+        });
+        
+        document.getElementById('exportExcelBtn').addEventListener('click', function() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            const excelData = [["Reýting", "Ady", "Familiýasy", "Fakultet", "Kurs", "Topar", "Jemi Bal"]];
+            let rank = 1;
+            
+            rows.forEach(row => {
+                if (row.style.display === 'none') return;
+                if (row.querySelector('td[colspan]')) return;
+                const cells = row.querySelectorAll('td');
+                if (cells.length) {
+                    excelData.push([rank, cells[1]?.innerText.replace(/[^\w\s]/g, '').trim() || '', cells[2]?.innerText.trim() || '', cells[3]?.innerText.trim() || '', cells[4]?.innerText.trim() || '', cells[5]?.innerText.trim() || '', cells[6]?.innerText.trim() || '']);
+                    rank++;
+                }
+            });
+            
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Reýting");
+            XLSX.writeFile(wb, `reyting_tablisasy_${new Date().toISOString().slice(0,19)}.xlsx`);
+        });
+        
+        document.getElementById('exportWordBtn').addEventListener('click', function() {
+            let htmlContent = `<html><head><meta charset="UTF-8"><title>Reýting Tablisasy</title><style>body{font-family:'Times New Roman';margin:40px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:8px}th{background:#f0f2f5}</style></head><body><h1>Akademik Reýting Tablisasy</h1><p>Döredilen: ${new Date().toLocaleString()}</p><table><thead><tr><th>Reýting</th><th>Ady</th><th>Familiýasy</th><th>Fakultet</th><th>Kurs</th><th>Topar</th><th>Jemi Bal</th></tr></thead><tbody>`;
+            
+            const rows = document.querySelectorAll('#tableBody tr');
+            let rank = 1;
+            rows.forEach(row => {
+                if (row.style.display === 'none') return;
+                if (row.querySelector('td[colspan]')) return;
+                const cells = row.querySelectorAll('td');
+                if (cells.length) {
+                    htmlContent += `<tr><td>${rank}</td><td>${cells[1]?.innerText.replace(/[^\w\s]/g, '').trim() || ''}</td><td>${cells[2]?.innerText.trim() || ''}</td><td>${cells[3]?.innerText.trim() || ''}</td><td>${cells[4]?.innerText.trim() || ''}</td><td>${cells[5]?.innerText.trim() || ''}</td><td><strong>${cells[6]?.innerText.trim() || ''}</strong></td></tr>`;
+                    rank++;
+                }
+            });
+            
+            htmlContent += `</tbody></table></body></html>`;
+            const blob = new Blob([htmlContent], { type: 'application/msword' });
+            saveAs(blob, `reyting_tablisasy_${new Date().toISOString().slice(0,19)}.doc`);
+        });
+        
+        document.getElementById('printBtn').addEventListener('click', () => window.print());
+        
+        // Modal functions
+        const modal = document.getElementById("studentModal");
+        const closeModal = document.querySelector(".close-modal");
+        
+        closeModal.onclick = () => modal.style.display = "none";
+        window.onclick = (event) => { if (event.target == modal) modal.style.display = "none"; }
+        
+        function showStudentDetails(studentId) {
+            modal.style.display = "block";
+            document.getElementById("modalBody").innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Maglumatlar ýüklenýär...</p></div>`;
+            
+            fetch(`/get-student-details/${studentId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById("modalBody").innerHTML = `<p style="color: red; text-align: center;">${data.error}</p>`;
+                        return;
+                    }
+                    
+                    const photoHtml = data.student.photo ? `<img src="${data.student.photo}" alt="${data.student.first_name}">` : '<div class="no-photo"><i class="fas fa-user-circle" style="font-size: 80px; color: #9aa6b5;"></i></div>';
+                    
+                    let criteriaHtml = `
+                        <div class="profile-card">
+                            <div class="profile-avatar">${photoHtml}</div>
+                            <div><h3>${data.student.first_name} ${data.student.last_name}</h3>
+                            <p><i class="fas fa-building"></i> ${data.student.faculty}</p>
+                            <p><i class="fas fa-graduation-cap"></i> ${data.student.course}-nji kurs</p>
+                            <p><i class="fas fa-users"></i> ${data.student.group}</p></div>
+                        </div>
+                        <h3>Kriteriýalar boýunça ballar</h3>
+                        <div class="criteria-grid">`;
+                    
+                    const criteriaList = ["Dersler (tapawutly)", "Dersler (hasap-synag)", "Ylmy iş", "Ylmy makala", "Makala", "Ýokary okuw bäsleşigi", "Döwlet bäsleşigi", "Halkara bäsleşigi", "Ylmy maslahat", "Sport we medeni", "Dabaraly çäre", "Syýasy çäre", "Meýletinçiler", "Tertip-düzgün", "Park-hojalyk", "Mugallym bahasy", "Ýolbaşçy bahasy"];
+                    
+                    for (let i = 0; i < criteriaList.length; i++) {
+                        const score = data.performance[`crit${i+1}`];
+                        criteriaHtml += `<div class="criteria-card"><span>${criteriaList[i]}</span><strong>${score}</strong></div>`;
+                    }
+                    
+                    criteriaHtml += `</div><div class="total-card"><div class="total-value">${data.performance.total_score} bal</div></div>`;
+                    document.getElementById("modalBody").innerHTML = criteriaHtml;
+                })
+                .catch(error => document.getElementById("modalBody").innerHTML = `<p style="color: red;">Ýalňyşlyk: ${error}</p>`);
+        }
+        
+        // Initial calls
+        setTimeout(() => {
+            filterTable();
+            renderTopPerformers();
+            renderFacultyStats();
+        }, 100);
+    </script>
+</body>
+</html>
